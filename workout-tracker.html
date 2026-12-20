@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-Day Strength, Mobility & Cardio Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffdf9;
+      --surface-2: #efeae2;
+      --ink: #1f2421;
+      --muted: #5c645e;
+      --accent: #b85d3b;
+      --accent-soft: #f5e6df;
+      --sage: #3f6b58;
+      --sage-soft: #e4efe9;
+      --border: #ddd5c9;
+      --warn: #8c5a18;
+      --warn-soft: #fdf1dc;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 249, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .safety-strip {
+      max-width: 1080px;
+      margin: 8px auto 0;
+      font-size: 0.82rem;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #ead2a6;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-weight: 600;
+    }
+    .nav-row {
+      max-width: 1080px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.sage {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: #bdd4c8;
+    }
+    button.ghost-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+    }
+    .container {
+      max-width: 1080px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .ex-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .ex-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .badge.warn { background: var(--accent-soft); color: var(--accent); }
+    .set-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .set-row input {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    .ghost-line {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: -2px 0 8px 64px;
+      flex-wrap: wrap;
+    }
+    .meta-line { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+    .swap-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.84rem;
+      display: none;
+    }
+    .swap-box.show { display: block; }
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .timer-readout { font-weight: 700; font-size: 1.05rem; min-width: 72px; }
+    .chat-log {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .msg { padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; font-size: 0.88rem; }
+    .msg.user { background: var(--accent-soft); }
+    .msg.bot { background: #fff; border: 1px solid var(--border); }
+    textarea, select, input[type="text"], input[type="password"], input[type="number"] {
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .set-row { grid-template-columns: 54px 1fr 1fr 1fr auto; }
+      .ghost-line { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Strength, Mobility &amp; Cardio Tracker</h1>
+        <div class="meta-line" style="margin:0;">Post-banding safe • Left hip &amp; anterior pelvic tilt focus • Thalassaemia-aware pacing</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <label style="font-size:0.82rem;font-weight:600;">Week:
+          <select id="weekSelect" onchange="render()">
+            <option value="1">Week 1</option>
+            <option value="2">Week 2</option>
+            <option value="3">Week 3</option>
+            <option value="4">Week 4</option>
+          </select>
+        </label>
+        <button class="sage" onclick="exportCSV()">Export CSV</button>
+        <button onclick="exportJSON()">Backup JSON</button>
+      </div>
+    </div>
+    <div class="safety-strip">
+      Breathe continuously (no Valsalva/breath-holding) • Keep 1–2 RIR • Avoid sitting on benches between sets • Stop before hip pinch
+    </div>
+  </header>
+
+  <div class="nav-row">
+    <div class="tabs" id="modeTabs">
+      <button id="modeGym" class="active" onclick="setMode('gym')">Gym</button>
+      <button id="modeCardio" onclick="setMode('cardio')">Cardio &amp; Run Tracker</button>
+    </div>
+    <div class="tabs" id="subTabs"></div>
+  </div>
+
+  <div class="container">
+    <div class="timer-bar">
+      <span style="font-size:0.84rem;font-weight:600;">Standing Rest Timer (walk/stretch, don't sit):</span>
+      <span class="timer-readout" id="timerDisplay">01:30</span>
+      <button class="ghost-btn" onclick="setTimer(60)">60s</button>
+      <button class="ghost-btn" onclick="setTimer(90)">90s</button>
+      <button class="ghost-btn" onclick="setTimer(120)">120s</button>
+      <button class="sage" id="timerToggle" onclick="toggleTimer()">Start</button>
+      <button class="ghost-btn" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div id="viewContainer"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "fitness_tracker_v1";
+    const DEFAULT_PLAN = {
+      A: [
+        { id: "a1", name: "Cable Pull-Throughs", sets: 3, target: "10–12", tag: "Posterior Chain", cue: "Hinge hips, exhale on drive, 1–2 RIR", swap: "Glute Bridge or Standing Hip Thrust", url: "http://www.youtube.com/watch?v=IU-ERkjTKXA" },
+        { id: "a2", name: "Chest-Supported Row", sets: 3, target: "10–12", tag: "Supported Back", cue: "Chest pad protects pelvic floor; exhale on pull", swap: "Upright Seated Cable Row", url: "http://www.youtube.com/watch?v=2ByilQ4NaAs" },
+        { id: "a3", name: "Lat Pulldown", sets: 3, target: "10–12", tag: "Lats", cue: "Shoulders down, exhale on pulldown", swap: "Straight-Arm Cable Pulldown", url: "http://www.youtube.com/watch?v=z-lxcsIN4T4" },
+        { id: "a4", name: "Reverse Lunges (Supported)", sets: 3, target: "8–10/leg", tag: "Imbalance Check", cue: "Short stride; hold rack if needed; stop before pinch", swap: "Shallow Split Squat or Low Step-Ups", url: "http://www.youtube.com/watch?v=Ry-wqegeKlE" },
+        { id: "a5", name: "Cable Crunch (Light)", sets: 3, target: "10–15", tag: "Controlled C-Curve", cue: "Exhale curling ribs to pelvis; no neck pull", swap: "Dead Bugs or Pelvic Tilts", url: "http://www.youtube.com/watch?v=CDO29I7PCoc" }
+      ],
+      B: [
+        { id: "b1", name: "Seated Cable Row (Neutral)", sets: 3, target: "10–12", tag: "Mid-Back", cue: "Sit tall, exhale on pull, stand between sets", swap: "Chest-Supported Row", url: "http://www.youtube.com/watch?v=qqZHnqzvbXs" },
+        { id: "b2", name: "Dumbbell Incline Press", sets: 3, target: "8–12", tag: "Chest", cue: "Feet planted, avoid lower-back arch, exhale on press", swap: "Upright Machine Chest Press", url: "http://www.youtube.com/watch?v=IP4oeKh1Sd4" },
+        { id: "b3", name: "Single-Arm DB Row (Bench-Braced)", sets: 3, target: "10/side", tag: "Imbalance Check", cue: "Support hand unloads lower back; exhale on pull", swap: "Standing Single-Arm Cable Row", url: "http://www.youtube.com/watch?v=dFzUjzfih7k" },
+        { id: "b4", name: "Triceps Rope Pressdown", sets: 3, target: "10–12", tag: "Arms", cue: "Elbows pinned, continuous breath", swap: "Single-Arm Cable Pressdown", url: "http://www.youtube.com/watch?v=NvZKjiZ8NYc" },
+        { id: "b5", name: "Cable or DB Biceps Curl", sets: 3, target: "10–12", tag: "Arms", cue: "No swinging, controlled lowering", swap: "Hammer Curls", url: "http://www.youtube.com/watch?v=rfRdD5PKrko" },
+        { id: "b6", name: "Dead Bugs", sets: 3, target: "8–10/side", tag: "Pelvic Control", cue: "Ribs down, exhale as heel lowers", swap: "Supine Heel Slides", url: "http://www.youtube.com/watch?v=GbSC02oU3To" }
+      ],
+      C: [
+        { id: "c1", name: "Leg Press (Controlled Depth)", sets: 3, target: "10–12", tag: "Quads/Glutes", cue: "Stop before pelvis tucks or left hip pinches", swap: "Leg Extension + Hamstring Curl", url: "http://www.youtube.com/watch?v=nDh_BlnLCGc" },
+        { id: "c2", name: "Barbell or DB Romanian Deadlift", sets: 3, target: "8–12", tag: "Posterior Chain", cue: "Soft knees, hips back to mid-shin, exhale up", swap: "Cable Pull-Throughs", url: "http://www.youtube.com/watch?v=hQgFixeXdZo" },
+        { id: "c3", name: "Face Pulls / Rear-Delt Flyes", sets: 3, target: "12–15", tag: "Posture", cue: "Pull toward eyes/temples, exhale on pull", swap: "Standing Band Pull-Aparts", url: "http://www.youtube.com/watch?v=8686PLZB_1Q" },
+        { id: "c4", name: "Push-Ups or Machine Press", sets: 3, target: "8–12", tag: "Chest/Arms", cue: "Ribs stacked over pelvis, 1–2 RIR", swap: "Incline Push-Ups (Bench)", url: "http://www.youtube.com/watch?v=_YrJc-kTYA0" },
+        { id: "c5", name: "Pallof Press", sets: 3, target: "10/side", tag: "Anti-Rotation", cue: "Resist twisting, exhale on press", swap: "Seated Band Anti-Rotation", url: "http://www.youtube.com/watch?v=n8ZZG9gElhs" }
+      ]
+    };
+
+    const WARMUP = [
+      { name: "90/90 Hip Switches", dose: "1–2 x 6–8/side", note: "Left hip internal rotation; stop before pinch." },
+      { name: "Cat-Cow Stretches", dose: "1 x 8–10 slow", note: "Gentle spinal mobility synced to breath." },
+      { name: "Glute Bridges (Bodyweight)", dose: "2 x 10", note: "Slight tailbone tuck to counter anterior tilt." },
+      { name: "Spinal Roll-Down", dose: "1–2 x 5 slow", note: "Build comfort rounding spine gently." }
+    ];
+
+    let state = loadState();
+    let mode = "gym";
+    let subTab = "dashboard";
+    let timerSec = 90;
+    let timerRunning = false;
+    let timerInterval = null;
+    let swapOpen = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        plan: structuredClone(DEFAULT_PLAN),
+        logs: {}, // logs[week][exId] = [{w, r, rir, done}]
+        warmupDone: {},
+        cardio: [
+          { id: "cd1", date: "2026-12-16", type: "Brisk Walk + Gentle Strides", distKm: 3.2, mins: 34, elevM: 28, rpe: "Talkable (3/10)", note: "No hip pinch; stayed on flat path." }
+        ],
+        chat: [
+          { role: "bot", text: "Ready to help with swaps, breathing cues, thalassaemia-friendly cardio pacing, or manual edits. Switch to Gemini API mode below for open-ended AI responses." }
+        ],
+        geminiKey: "",
+        geminiModel: "gemini-2.5-flash"
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getWeek() { return document.getElementById("weekSelect").value; }
+
+    function ensureSets(week, ex) {
+      state.logs[week] = state.logs[week] || {};
+      if (!state.logs[week][ex.id]) {
+        state.logs[week][ex.id] = Array.from({ length: ex.sets }, () => ({ w: "", r: "", rir: "1-2", done: false }));
+      }
+      return state.logs[week][ex.id];
+    }
+
+    function getGhostSet(week, exId, setIdx) {
+      const wNum = Number(week);
+      for (let prev = wNum - 1; prev >= 1; prev--) {
+        const arr = state.logs[String(prev)]?.[exId];
+        if (arr && arr[setIdx] && (arr[setIdx].w || arr[setIdx].r)) {
+          return { week: prev, ...arr[setIdx] };
+        }
+      }
+      return null;
+    }
+
+    function useGhost(exId, setIdx) {
+      const w = getWeek();
+      const ghost = getGhostSet(w, exId, setIdx);
+      if (!ghost) return;
+      const ex = Object.values(state.plan).flat().find(x => x.id === exId);
+      const arr = ensureSets(w, ex);
+      arr[setIdx] = { ...arr[setIdx], w: ghost.w, r: ghost.r, rir: ghost.rir || "1-2" };
+      saveState();
+      render();
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("modeGym").classList.toggle("active", m === "gym");
+      document.getElementById("modeCardio").classList.toggle("active", m === "cardio");
+      subTab = m === "gym" ? "dashboard" : "log";
+      render();
+    }
+
+    function renderSubTabs() {
+      const el = document.getElementById("subTabs");
+      const tabs = mode === "gym"
+        ? [
+            ["dashboard", "Dashboard"],
+            ["warmup", "Warm-Up"],
+            ["A", "Day A"],
+            ["B", "Day B"],
+            ["C", "Day C"],
+            ["coach", "Coach & Edit"]
+          ]
+        : [
+            ["log", "Log / Splits"],
+            ["wearables", "Wearables & GPX"],
+            ["stats", "Cardio Stats"]
+          ];
+      el.innerHTML = tabs.map(([id, label]) =>
+        `<button class="${subTab === id ? "active" : ""}" onclick="subTab='${id}';render();">${label}</button>`
+      ).join("");
+    }
+
+    function calcMaxWeight(exId) {
+      let maxW = 0;
+      ["1", "2", "3", "4"].forEach(w => {
+        (state.logs[w]?.[exId] || []).forEach(s => {
+          const val = parseFloat(s.w);
+          if (!Number.isNaN(val) && val > maxW) maxW = val;
+        });
+      });
+      return maxW;
+    }
+
+    function render() {
+      renderSubTabs();
+      const container = document.getElementById("viewContainer");
+      if (mode === "gym") {
+        if (subTab === "dashboard") container.innerHTML = renderDashboard();
+        else if (subTab === "warmup") container.innerHTML = renderWarmup();
+        else if (subTab === "coach") container.innerHTML = renderCoach();
+        else container.innerHTML = renderDay(subTab);
+      } else {
+        if (subTab === "log") container.innerHTML = renderCardioLog();
+        else if (subTab === "wearables") container.innerHTML = renderWearables();
+        else container.innerHTML = renderCardioStats();
+      }
+    }
+
+    function renderDashboard() {
+      const w = getWeek();
+      const allEx = Object.values(state.plan).flat();
+      let doneSets = 0, totalSets = 0, topPR = 0, topName = "—";
+      allEx.forEach(ex => {
+        const sets = ensureSets(w, ex);
+        totalSets += sets.length;
+        doneSets += sets.filter(s => s.done).length;
+        const m = calcMaxWeight(ex.id);
+        if (m > topPR) { topPR = m; topName = ex.name; }
+      });
+      const chartRows = allEx.slice(0, 8).map(ex => {
+        const vals = ["1", "2", "3", "4"].map(wk => {
+          const arr = state.logs[wk]?.[ex.id] || [];
+          return Math.max(0, ...arr.map(s => parseFloat(s.w) || 0));
+        });
+        const maxVal = Math.max(...vals, 1);
+        return `<div style="margin-bottom:8px;">
+          <div style="font-size:0.82rem;font-weight:600;">${ex.name} <span style="color:var(--muted);font-weight:400;">(W1–W4 max: ${vals.join(" / ")})</span></div>
+          <div style="display:flex;gap:4px;margin-top:3px;">
+            ${vals.map((v, i) => `<div style="flex:1;background:var(--surface-2);border-radius:6px;overflow:hidden;height:14px;" title="Wk ${i+1}: ${v}">
+              <div style="width:${Math.round((v/maxVal)*100)}%;height:100%;background:var(--sage);"></div>
+            </div>`).join("")}
+          </div>
+        </div>`;
+      }).join("");
+
+      return `
+        <div class="grid-kpis">
+          <div class="card kpi"><div class="label">Wk ${w} Sets Completed</div><div class="val">${doneSets} / ${totalSets}</div></div>
+          <div class="card kpi"><div class="label">Top Logged Weight</div><div class="val">${topPR || "—"}</div><div class="meta-line">${topName}</div></div>
+          <div class="card kpi"><div class="label">Cardio Sessions</div><div class="val">${state.cardio.length}</div></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;">Max Weight Progression (Weeks 1–4)</h3>
+          ${chartRows}
+        </div>
+      `;
+    }
+
+    function renderWarmup() {
+      return `<div class="card"><h3 style="margin:0 0 8px;">5–8 Min Pre-Workout Mobility (Stand/Move Gently)</h3>` +
+        WARMUP.map((item, idx) => {
+          const checked = !!state.warmupDone[idx];
+          return `<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="state.warmupDone[${idx}]=this.checked;saveState();" />
+            <div><strong>${item.name}</strong> <span class="badge">${item.dose}</span><div class="meta-line">${item.note}</div></div>
+          </label>`;
+        }).join("") + `</div>`;
+    }
+
+    function renderDay(dayKey) {
+      const w = getWeek();
+      const list = state.plan[dayKey] || [];
+      return list.map(ex => {
+        const sets = ensureSets(w, ex);
+        const pr = calcMaxWeight(ex.id);
+        const isSwapOpen = !!swapOpen[ex.id];
+        const setHtml = sets.map((s, idx) => {
+          const ghost = getGhostSet(w, ex.id, idx);
+          return `
+            <div class="set-row">
+              <span style="font-size:0.8rem;font-weight:700;color:var(--muted);">Set ${idx + 1}</span>
+              <input type="text" inputmode="decimal" placeholder="${ghost?.w || "Wt"}" value="${s.w || ""}" onchange="updateSet('${ex.id}',${idx},'w',this.value)" />
+              <input type="text" inputmode="numeric" placeholder="${ghost?.r || "Reps"}" value="${s.r || ""}" onchange="updateSet('${ex.id}',${idx},'r',this.value)" />
+              <input type="text" placeholder="RIR" value="${s.rir || "1-2"}" onchange="updateSet('${ex.id}',${idx},'rir',this.value)" />
+              <input type="checkbox" ${s.done ? "checked" : ""} onchange="updateSet('${ex.id}',${idx},'done',this.checked)" title="Done" />
+            </div>
+            <div class="ghost-line">
+              ${ghost ? `<span>W${ghost.week} ghost: ${ghost.w || "—"} × ${ghost.r || "—"} (RIR ${ghost.rir || "1-2"})</span>
+              <button class="ghost-btn" onclick="useGhost('${ex.id}',${idx})">Use ghost</button>` : `<span>No prior log</span>`}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="ex-card">
+            <div class="ex-head">
+              <div>
+                <strong>${ex.name}</strong>
+                <span class="badge">${ex.target}</span>
+                <span class="badge">${ex.tag}</span>
+                ${pr ? `<span class="badge warn">PR: ${pr}</span>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="ghost-btn" onclick="addSet('${ex.id}')">+ Set</button>
+                <button class="ghost-btn" onclick="swapOpen['${ex.id}']=!swapOpen['${ex.id}'];render();">Hip Pinch? Swap</button>
+                <a href="${ex.url}" target="_blank" rel="noopener" style="font-size:0.82rem;align-self:center;">Tutorial</a>
+              </div>
+            </div>
+            <div class="meta-line" style="margin-bottom:8px;">${ex.cue}</div>
+            ${setHtml}
+            <div class="swap-box ${isSwapOpen ? "show" : ""}">
+              <strong>Hip-Safe Swap:</strong> ${ex.swap}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateSet(exId, idx, field, val) {
+      const w = getWeek();
+      const ex = Object.values(state.plan).flat().find(x => x.id === exId);
+      const arr = ensureSets(w, ex);
+      arr[idx][field] = val;
+      saveState();
+      if (field === "w" || field === "done") render();
+    }
+
+    function addSet(exId) {
+      const w = getWeek();
+      const ex = Object.values(state.plan).flat().find(x => x.id === exId);
+      const arr = ensureSets(w, ex);
+      arr.push({ w: "", r: "", rir: "1-2", done: false });
+      saveState();
+      render();
+    }
+
+    function renderCoach() {
+      const msgs = state.chat.map(m => `<div class="msg ${m.role}"><strong>${m.role === "user" ? "You" : "Coach"}:</strong> ${m.text}</div>`).join("");
+      return `
+        <div class="card">
+          <h3 style="margin:0 0 8px;">Coach &amp; Manual Program Editor</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <input type="password" id="geminiKeyInput" placeholder="Optional Gemini API key (stored locally)" value="${state.geminiKey || ""}" onchange="state.geminiKey=this.value;saveState();" style="flex:1;min-width:220px;" />
+            <button class="ghost-btn" onclick="quickCoach('My left hip pinched on reverse lunges')">Hip pinch tip</button>
+            <button class="ghost-btn" onclick="quickCoach('How should I pace cardio with thalassaemia?')">Thalassaemia cardio</button>
+            <button class="ghost-btn" onclick="resetPlan()">Reset Default Plan</button>
+          </div>
+          <div class="chat-log">${msgs}</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="coachPrompt" placeholder="Ask for swaps, breathing cues, or plan tweaks..." style="flex:1;" onkeydown="if(event.key==='Enter')sendCoach()" />
+            <button class="active" onclick="sendCoach()">Send</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickCoach(text) {
+      state.chat.push({ role: "user", text });
+      state.chat.push({ role: "bot", text: localCoachReply(text) });
+      saveState();
+      render();
+    }
+
+    function localCoachReply(q) {
+      const l = q.toLowerCase();
+      if (l.includes("pinch") || l.includes("hip")) {
+        return "Shorten your stance, stay slightly upright, and swap to the Hip-Safe Swap row (glute bridges, supported split squats, or cable pull-throughs). Keep exhaling continuously.";
+      }
+      if (l.includes("thalassaemia") || l.includes("cardio")) {
+        return "Keep sessions on separate days from heavy leg work, stay at a conversational pace where you can speak full sentences, and use short walk/jog intervals rather than chasing pace.";
+      }
+      return "Keep 1–2 reps in reserve, exhale smoothly on the effort without breath-holding, and walk or stretch gently between sets instead of sitting on benches.";
+    }
+
+    async function sendCoach() {
+      const input = document.getElementById("coachPrompt");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      input.value = "";
+      state.chat.push({ role: "user", text });
+      if (!state.geminiKey) {
+        state.chat.push({ role: "bot", text: localCoachReply(text) });
+        saveState();
+        render();
+        return;
+      }
+      state.chat.push({ role: "bot", text: "Calling Gemini API..." });
+      saveState();
+      render();
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.geminiModel}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `You are a practical strength/mobility coach. Rules: continuous breathing (no Valsalva), 1-2 RIR, avoid sitting on benches between sets, hip-pinch swaps, thalassaemia-aware cardio. User: ${text}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response text returned.";
+        state.chat[state.chat.length - 1] = { role: "bot", text: reply };
+      } catch (err) {
+        state.chat[state.chat.length - 1] = { role: "bot", text: "API call failed; falling back to offline tip: " + localCoachReply(text) };
+      }
+      saveState();
+      render();
+    }
+
+    function resetPlan() {
+      state.plan = structuredClone(DEFAULT_PLAN);
+      saveState();
+      render();
+    }
+
+    function renderCardioLog() {
+      const rows = state.cardio.map(c => `
+        <div class="ex-card">
+          <div class="ex-head"><strong>${c.type}</strong><span class="badge">${c.date}</span></div>
+          <div>${c.distKm} km • ${c.mins} min • Elevation: ${c.elevM} m • Effort: ${c.rpe}</div>
+          <div class="meta-line">${c.note || ""}</div>
+          <button class="ghost-btn" style="margin-top:6px;" onclick="shareCardio('${c.id}')">Copy Share Summary</button>
+        </div>
+      `).join("");
+      return `
+        <div class="card">
+          <h3 style="margin:0 0 8px;">Log Cardio / Run Session</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+            <input id="cdType" type="text" placeholder="Type (e.g. Walk/Jog)" />
+            <input id="cdDist" type="number" step="0.1" placeholder="Distance (km)" />
+            <input id="cdMins" type="number" placeholder="Minutes" />
+            <input id="cdElev" type="number" placeholder="Elevation (m)" />
+            <input id="cdRpe" type="text" placeholder="Breath / RPE" />
+            <button class="active" onclick="addCardio()">Save Session</button>
+          </div>
+        </div>
+        ${rows}
+      `;
+    }
+
+    function addCardio() {
+      const type = document.getElementById("cdType").value.trim() || "Easy Cardio";
+      const distKm = parseFloat(document.getElementById("cdDist").value) || 0;
+      const mins = parseFloat(document.getElementById("cdMins").value) || 0;
+      const elevM = parseFloat(document.getElementById("cdElev").value) || 0;
+      const rpe = document.getElementById("cdRpe").value.trim() || "Conversational";
+      state.cardio.unshift({
+        id: "cd_" + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        type, distKm, mins, elevM, rpe, note: ""
+      });
+      saveState();
+      render();
+    }
+
+    function shareCardio(id) {
+      const c = state.cardio.find(x => x.id === id);
+      if (!c) return;
+      const txt = `${c.type} (${c.date}): ${c.distKm} km in ${c.mins} min, +${c.elevM}m elev, ${c.rpe}.`;
+      navigator.clipboard?.writeText(txt);
+      alert("Copied share summary:
+" + txt);
+    }
+
+    function renderWearables() {
+      return `
+        <div class="card">
+          <h3 style="margin:0 0 6px;">Wearables &amp; Optional GPX Import</h3>
+          <p class="meta-line">No watch required—your phone timer and manual log work offline. If you export a GPX file from a watch or app, paste its XML below to estimate distance and elevation.</p>
+          <textarea id="gpxInput" rows="5" style="width:100%;margin-bottom:8px;" placeholder="Paste <gpx>...</gpx> XML here"></textarea>
+          <button class="sage" onclick="parseGPX()">Parse GPX &amp; Add Session</button>
+        </div>
+      `;
+    }
+
+    function parseGPX() {
+      const raw = (document.getElementById("gpxInput").value || "").trim();
+      if (!raw) return;
+      const doc = new DOMParser().parseFromString(raw, "text/xml");
+      const pts = [...doc.querySelectorAll("trkpt")];
+      let distKm = 0, elevM = 0, prev = null, prevEle = null;
+      const toRad = d => d * Math.PI / 180;
+      pts.forEach(pt => {
+        const lat = parseFloat(pt.getAttribute("lat"));
+        const lon = parseFloat(pt.getAttribute("lon"));
+        const ele = parseFloat(pt.querySelector("ele")?.textContent || "NaN");
+        if (prev && !Number.isNaN(lat) && !Number.isNaN(lon)) {
+          const R = 6371;
+          const dLat = toRad(lat - prev.lat), dLon = toRad(lon - prev.lon);
+          const a = Math.sin(dLat/2)**2 + Math.cos(toRad(prev.lat))*Math.cos(toRad(lat))*Math.sin(dLon/2)**2;
+          distKm += R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+        if (prevEle !== null && !Number.isNaN(ele) && ele > prevEle) elevM += ele - prevEle;
+        prev = { lat, lon };
+        if (!Number.isNaN(ele)) prevEle = ele;
+      });
+      state.cardio.unshift({
+        id: "gpx_" + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        type: "Imported GPX Session",
+        distKm: Number(distKm.toFixed(2)),
+        mins: 0,
+        elevM: Math.round(elevM),
+        rpe: "Imported",
+        note: `${pts.length} GPS points`
+      });
+      saveState();
+      subTab = "log";
+      render();
+    }
+
+    function renderCardioStats() {
+      const totalKm = state.cardio.reduce((a, b) => a + (Number(b.distKm) || 0), 0).toFixed(1);
+      const totalElev = state.cardio.reduce((a, b) => a + (Number(b.elevM) || 0), 0);
+      return `
+        <div class="grid-kpis">
+          <div class="card kpi"><div class="label">Total Distance</div><div class="val">${totalKm} km</div></div>
+          <div class="card kpi"><div class="label">Total Elevation</div><div class="val">${totalElev} m</div></div>
+          <div class="card kpi"><div class="label">Logged Sessions</div><div class="val">${state.cardio.length}</div></div>
+        </div>
+      `;
+    }
+
+    function setTimer(sec) {
+      timerSec = sec;
+      updateTimerDisplay();
+    }
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById("timerToggle").textContent = "Start";
+      } else {
+        timerRunning = true;
+        document.getElementById("timerToggle").textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerDisplay(); }
+          else { clearInterval(timerInterval); timerRunning = false; document.getElementById("timerToggle").textContent = "Start"; }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById("timerToggle").textContent = "Start";
+      timerSec = 90;
+      updateTimerDisplay();
+    }
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      downloadFile("workout-tracker-backup.json", JSON.stringify(state, null, 2), "application/json");
+    }
+
+    function exportCSV() {
+      const rows = [["Week", "Day", "Exercise", "Set", "Weight", "Reps", "RIR", "Done"]];
+      ["1", "2", "3", "4"].forEach(w => {
+        Object.entries(state.plan).forEach(([day, list]) => {
+          list.forEach(ex => {
+            (state.logs[w]?.[ex.id] || []).forEach((s, idx) => {
+              rows.push([w, `Day ${day}`, ex.name, idx + 1, s.w || "", s.r || "", s.rir || "", s.done ? "Yes" : "No"]);
+            });
+          });
+        });
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("
+");
+      downloadFile("workout-tracker-logs.csv", csv, "text/csv");
+    }
+
+    render();
+  </script>
+</body>
+</html>
