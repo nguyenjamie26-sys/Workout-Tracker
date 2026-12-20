@@ -654,7 +654,7 @@
       if (!c) return;
       const txt = `${c.type} (${c.date}): ${c.distKm} km in ${c.mins} min, +${c.elevM}m elev, ${c.rpe}.`;
       navigator.clipboard?.writeText(txt);
-      alert("Copied share summary:
+      alert("Copied share summary:\n
 " + txt);
     }
 
@@ -773,8 +773,7 @@
           });
         });
       });
-      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("
-");
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
       downloadFile("workout-tracker-logs.csv", csv, "text/csv");
     }
 
