@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,20 +5,115 @@ HTML
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Strength, Mobility &amp; Cardio Tracker</title>
   <style>
-    :root { --bg:#f7f5f0; --card:#ffffff; --ink:#1f2421; --muted:#5c6660; --accent:#8c4a27; --warn:#fff4df; --line:#e3dfd7; }
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #5c6660;
+      --accent: #8c4a27;
+      --accent-soft: #f3e7df;
+      --warn: #fff4df;
+      --warn-line: #ecd3a1;
+      --line: #e3dfd7;
+      --ok: #256347;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
-    header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-    .safety { background:var(--warn); border:1px solid #ecd3a1; border-radius:10px; padding:10px 12px; margin:12px 16px; font-size:14px; }
-    .wrap { max-width:960px; margin:0 auto; padding:0 16px 40px; }
-    .tabs, .subtabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
-    button, select, input, textarea { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid #cfc9be; background:var(--card); color:var(--ink); }
-    button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .bar { background:#efece6; border-radius:12px; padding:12px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-    .row { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; margin-top:8px; }
-    @media (max-width:640px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .muted { color:var(--muted); font-size:13px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 48px; }
+    .safety {
+      background: var(--warn);
+      border: 1px solid var(--warn-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    .tabs, .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    button, select, input, textarea {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cfc9be;
+      background: var(--card);
+      color: var(--ink);
+    }
+    button { cursor: pointer; }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { color: #8f2d22; border-color: #e2b8b2; background: #fff8f7; }
+    .btn-sm { padding: 6px 9px; font-size: 13px; }
+    .bar {
+      background: #efece6;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 680px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .group-block {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .group-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill {
+      background: #f5f3ee;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+    .status-ok { color: var(--ok); font-weight: 600; }
+    details > summary { cursor: pointer; user-select: none; }
   </style>
 </head>
 <body>
@@ -30,16 +124,18 @@ HTML
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
       <label for="weekSelect">Week:</label>
-      <select id="weekSelect">
-        <option>Week 1</option><option>Week 2</option><option>Week 3</option><option selected>Week 4</option>
-      </select>
+      <select id="weekSelect"></select>
+      <button id="addWeekBtn" type="button" class="btn-sm" title="Add a new week">+ Week</button>
+      <button id="delWeekBtn" type="button" class="btn-sm danger" title="Delete the selected week">&minus; Week</button>
       <button id="exportCsvBtn" type="button">Export CSV</button>
       <button id="backupJsonBtn" type="button">Backup JSON</button>
     </div>
   </header>
 
   <div class="wrap">
-    <div class="safety">Breathe continuously (no Valsalva/breath-holding) &bull; Keep 1&ndash;2 RIR &bull; Avoid sitting on benches between sets &bull; Stop before hip pinch</div>
+    <div class="safety">
+      Breathe continuously (no Valsalva/breath-holding) &bull; Keep 1&ndash;2 RIR &bull; Avoid sitting on benches between sets &bull; Stop before hip pinch
+    </div>
 
     <div class="tabs" id="mainTabs">
       <button type="button" data-tab="gym" class="active">Gym</button>
@@ -60,12 +156,48 @@ HTML
   </div>
 
   <script>
-    const STORAGE_KEY = "fitness_tracker_v1";
-    const PLANS = {
-      "Warm-Up": ["90/90 Hip Switch (Pain-Free Range)", "Glute Bridge (Exhale on Press)", "Cat-Cow Breathing"],
-      "Day A": ["Split Squat / Supported Lunge", "Chest-Supported Row", "Dead Bug (No Brace)"],
-      "Day B": ["Romanian Deadlift (Light, 1-2 RIR)", "Lat Pulldown", "Pallof Press"],
-      "Day C": ["Step-Ups (Left Hip Pinch-Free)", "Incline DB Press", "Bird-Dog"]
+    const STORAGE_KEY = "fitness_tracker_v2";
+    const DEFAULT_WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"];
+    const DEFAULT_PLANS = {
+      "Warm-Up": [
+        "90/90 Hip Switch (Pain-Free Range)",
+        "Glute Bridge (Exhale on Press)",
+        "Cat-Cow Breathing"
+      ],
+      "Day A": [
+        "Split Squat / Supported Lunge",
+        "Chest-Supported Row",
+        "Dead Bug (No Brace)"
+      ],
+      "Day B": [
+        "Romanian Deadlift (Light, 1-2 RIR)",
+        "Lat Pulldown",
+        "Pallof Press"
+      ],
+      "Day C": [
+        "Step-Ups (Left Hip Pinch-Free)",
+        "Incline DB Press",
+        "Bird-Dog"
+      ]
+    };
+
+    const SAFE_POOLS = {
+      "Warm-Up": [
+        ["90/90 Hip Switch (Pain-Free Range)", "Glute Bridge (Exhale on Press)", "Cat-Cow Breathing"],
+        ["Banded Clamshells", "Diaphragmatic Rib Expansion", "Standing Hip Circles (Light)"]
+      ],
+      "Day A": [
+        ["Split Squat / Supported Lunge", "Chest-Supported Row", "Dead Bug (No Brace)"],
+        ["Reverse Lunge (Short Stance)", "Single-Arm Cable Row", "Side Plank (Knees, Steady Breath)"]
+      ],
+      "Day B": [
+        ["Romanian Deadlift (Light, 1-2 RIR)", "Lat Pulldown", "Pallof Press"],
+        ["Cable Pull-Through", "Seated Row (Neutral Grip)", "Farmer Carry (Light, Unrushed)"]
+      ],
+      "Day C": [
+        ["Step-Ups (Left Hip Pinch-Free)", "Incline DB Press", "Bird-Dog"],
+        ["Box Step-Downs (Controlled)", "Landmine Press (Standing)", "Short Steady Walk / Mobility"]
+      ]
     };
 
     const state = loadState();
@@ -73,28 +205,137 @@ HTML
     let activeSub = "Dashboard";
     let remainingSec = 90;
     let timerId = null;
+    let lastCoachMessage = "";
+
+    function clonePlans() {
+      return JSON.parse(JSON.stringify(DEFAULT_PLANS));
+    }
 
     function loadState() {
       try {
-        return Object.assign({ logs: [], cardio: [], apiKey: "" }, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const base = {
+          logs: [],
+          cardio: [],
+          apiKey: "",
+          plans: clonePlans(),
+          workoutHistory: [],
+          weeks: [...DEFAULT_WEEKS],
+          selectedWeek: "Week 4"
+        };
+        const merged = Object.assign(base, parsed);
+        merged.plans = Object.assign(clonePlans(), parsed.plans || {});
+        if (!Array.isArray(merged.workoutHistory)) merged.workoutHistory = [];
+        if (!Array.isArray(merged.logs)) merged.logs = [];
+        if (!Array.isArray(merged.cardio)) merged.cardio = [];
+        if (!Array.isArray(merged.weeks) || merged.weeks.length === 0) {
+          merged.weeks = [...DEFAULT_WEEKS];
+        }
+        if (!merged.weeks.includes(merged.selectedWeek)) {
+          merged.selectedWeek = merged.weeks[merged.weeks.length - 1];
+        }
+        return merged;
       } catch {
-        return { logs: [], cardio: [], apiKey: "" };
+        return {
+          logs: [],
+          cardio: [],
+          apiKey: "",
+          plans: clonePlans(),
+          workoutHistory: [],
+          weeks: [...DEFAULT_WEEKS],
+          selectedWeek: "Week 4"
+        };
       }
     }
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCurrentWeek() {
+      const sel = document.getElementById("weekSelect");
+      return (sel && sel.value) ? sel.value : state.selectedWeek;
+    }
+
+    function renderWeekSelect() {
+      const sel = document.getElementById("weekSelect");
+      if (!state.weeks.includes(state.selectedWeek)) {
+        state.selectedWeek = state.weeks[state.weeks.length - 1];
+      }
+      sel.innerHTML = state.weeks
+        .map(w => `<option value="${escapeHtml(w)}" ${w === state.selectedWeek ? "selected" : ""}>${escapeHtml(w)}</option>`)
+        .join("");
+      document.getElementById("delWeekBtn").disabled = state.weeks.length <= 1;
+    }
+
+    function addNewWeek() {
+      const nums = state.weeks
+        .map(w => {
+          const m = String(w).match(/(\d+)/);
+          return m ? parseInt(m[1], 10) : 0;
+        });
+      const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
+      const newLabel = `Week ${nextNum}`;
+      state.weeks.push(newLabel);
+      state.selectedWeek = newLabel;
+      saveState();
+      renderWeekSelect();
+      lastCoachMessage = `Added and switched to ${newLabel}.`;
+      render();
+    }
+
+    function deleteSelectedWeek() {
+      if (state.weeks.length <= 1) {
+        alert("You need to keep at least one week in the tracker.");
+        return;
+      }
+      const target = getCurrentWeek();
+      const logCount = state.logs.filter(l => l.week === target).length;
+      const cardioCount = state.cardio.filter(c => c.week === target).length;
+      const planCount = state.workoutHistory.filter(h => h.week === target).length;
+
+      let msg = `Remove "${target}" from your weeks list?`;
+      if (logCount || cardioCount || planCount) {
+        msg += `\n\nFound ${logCount} gym set(s), ${cardioCount} cardio session(s), and ${planCount} saved workout(s) for ${target}. Your logged history will be kept safely.`;
+      }
+      if (!confirm(msg)) return;
+
+      const idx = state.weeks.indexOf(target);
+      state.weeks = state.weeks.filter(w => w !== target);
+      state.selectedWeek = state.weeks[Math.max(0, idx - 1)];
+      saveState();
+      renderWeekSelect();
+      lastCoachMessage = `Removed ${target}.`;
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
 
     function downloadFile(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = filename; a.click();
+      a.href = url;
+      a.download = filename;
+      a.click();
       URL.revokeObjectURL(url);
     }
 
     function exportCSV() {
-      const rows = [["Week", "Day", "Exercise", "Weight", "Reps", "RIR"]];
-      for (const l of state.logs) rows.push([l.week, l.day, l.exercise, l.weight, l.reps, l.rir]);
-      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const rows = [["Week", "Day", "Exercise", "Weight", "Reps", "RIR", "LoggedAt"]];
+      for (const l of state.logs) {
+        rows.push([l.week, l.day, l.exercise, l.weight, l.reps, l.rir, l.loggedAt || ""]);
+      }
+      const csv = rows
+        .map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","))
+        .join("\n");
       downloadFile("workout-tracker-logs.csv", csv, "text/csv");
     }
 
@@ -122,44 +363,133 @@ HTML
       });
     }
 
+    function groupLogsByWeekAndDay() {
+      const groups = new Map();
+      for (const log of state.logs) {
+        const key = `${log.week || state.selectedWeek} || ${log.day || "Day A"}`;
+        if (!groups.has(key)) {
+          groups.set(key, { week: log.week || state.selectedWeek, day: log.day || "Day A", items: [] });
+        }
+        groups.get(key).items.push(log);
+      }
+      return Array.from(groups.values());
+    }
+
     function render() {
+      renderWeekSelect();
       renderSubTabs();
       const container = document.getElementById("viewContainer");
-      const week = document.getElementById("weekSelect").value;
+      const week = getCurrentWeek();
 
-      if (activeMain === "gym" && PLANS[activeSub]) {
-        container.innerHTML = PLANS[activeSub].map((ex, i) => `
+      if (activeMain === "gym" && state.plans[activeSub]) {
+        const exercises = state.plans[activeSub];
+        const recentForDay = state.logs
+          .filter(l => l.week === week && l.day === activeSub)
+          .slice(-6)
+          .reverse();
+
+        container.innerHTML = `
           <div class="card">
-            <strong>${ex}</strong>
-            <div class="muted">Keep breathing steady; stop before any left hip pinch.</div>
-            <div class="row">
-              <input placeholder="Weight (kg/lb)" id="w_${i}" />
-              <input placeholder="Reps" id="r_${i}" />
-              <input placeholder="RIR (1-2)" id="rir_${i}" />
-              <button type="button" onclick="logSet('${activeSub.replaceAll("'", "")}','${ex.replaceAll("'", "")}',${i})">Save Set</button>
+            <div class="group-head">
+              <div>
+                <strong>${escapeHtml(week)} &bull; ${escapeHtml(activeSub)}</strong>
+                <div class="muted">Active grouped routine &bull; Saved locally</div>
+              </div>
+              <span class="badge">${exercises.length} exercises</span>
             </div>
           </div>
-        `).join("");
+          ${exercises.map((ex, i) => `
+            <div class="card">
+              <strong>${escapeHtml(ex)}</strong>
+              <div class="muted">Keep breathing steady; stop before any left hip pinch.</div>
+              <div class="row">
+                <input placeholder="Weight (kg/lb)" id="w_${i}" />
+                <input placeholder="Reps" id="r_${i}" />
+                <input placeholder="RIR (1-2)" id="rir_${i}" />
+                <button type="button" class="primary" onclick="logSet('${escapeHtml(activeSub)}', ${i})">Save Set</button>
+              </div>
+            </div>
+          `).join("")}
+          <div class="card">
+            <strong>Logged Sets for ${escapeHtml(week)} &bull; ${escapeHtml(activeSub)}</strong>
+            ${recentForDay.length
+              ? recentForDay.map(l => `<div class="muted" style="margin-top:6px;">&bull; ${escapeHtml(l.exercise)}: ${escapeHtml(l.weight || "-")} &times; ${escapeHtml(l.reps || "-")} (RIR ${escapeHtml(l.rir || "-")})</div>`).join("")
+              : `<div class="muted" style="margin-top:6px;">No sets logged for this day yet.</div>`}
+          </div>`;
         return;
       }
 
       if (activeMain === "gym" && activeSub === "Coach & Edit") {
+        const historyHtml = state.workoutHistory.length
+          ? state.workoutHistory.map(h => `
+              <div class="group-block">
+                <div class="group-head">
+                  <div>
+                    <strong>${escapeHtml(h.week)} &bull; ${escapeHtml(h.day)}</strong>
+                    <span class="muted">(${escapeHtml(h.source)} &bull; ${escapeHtml(h.date)})</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" onclick="loadHistoryWorkout('${escapeHtml(h.id)}')">Use</button>
+                    <button type="button" class="danger" onclick="deleteHistoryWorkout('${escapeHtml(h.id)}')">Delete</button>
+                  </div>
+                </div>
+                <div class="pill-list">
+                  ${(h.exercises || []).map(ex => `<span class="pill">${escapeHtml(ex)}</span>`).join("")}
+                </div>
+              </div>
+            `).join("")
+          : `<div class="muted" style="margin-top:8px;">No saved workout snapshots yet. Click <strong>Generate &amp; Save</strong> above to start your grouped workout history.</div>`;
+
         container.innerHTML = `
           <div class="card">
-            <strong>Dual-Mode Coach (Local Rules + Optional Gemini Key)</strong>
-            <p class="muted">Key stays only in this Safari browser—never paste it into GitHub.</p>
-            <input id="apiKeyInput" type="password" placeholder="Optional Gemini API key" value="${state.apiKey || ""}" style="width:100%; margin-bottom:8px;" />
-            <button type="button" id="saveKeyBtn">Save Key Locally</button>
-            <button type="button" id="ruleTipBtn">Offline Adjustment Tip</button>
-            <p id="coachOut" class="muted" style="margin-top:10px;">Logged sets so far: ${state.logs.length}</p>
+            <div class="group-head">
+              <strong>Coach, Generator &amp; Workout History</strong>
+              <span class="badge">All-in-One</span>
+            </div>
+            <p class="muted" style="margin-top:6px;">API key stays only in this browser &mdash; never paste it into GitHub. Generated workouts are grouped and saved to your local history.</p>
+
+            <label class="muted" for="apiKeyInput">Optional Gemini API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key (optional)" value="${escapeHtml(state.apiKey || "")}" style="width:100%; margin:6px 0 10px;" />
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button type="button" id="saveKeyBtn">Save Key</button>
+              <button type="button" id="ruleTipBtn">Safety Tip</button>
+              <select id="genDaySelect">
+                <option value="Day A">Day A</option>
+                <option value="Day B">Day B</option>
+                <option value="Day C">Day C</option>
+                <option value="Warm-Up">Warm-Up</option>
+              </select>
+              <button type="button" class="primary" id="genWorkoutBtn">Generate &amp; Save</button>
+              <button type="button" id="resetPlansBtn">Reset Defaults</button>
+            </div>
+
+            <p id="coachOut" class="muted" style="margin:10px 0 12px;">
+              ${lastCoachMessage ? `<span class="status-ok">${escapeHtml(lastCoachMessage)}</span>` : `Target: ${escapeHtml(week)} &bull; Logged sets: ${state.logs.length} &bull; Saved workouts: ${state.workoutHistory.length}`}
+            </p>
+
+            <details open>
+              <summary><strong>Past Workouts History (${state.workoutHistory.length})</strong></summary>
+              ${historyHtml}
+            </details>
           </div>`;
+
         document.getElementById("saveKeyBtn").onclick = () => {
           state.apiKey = document.getElementById("apiKeyInput").value.trim();
           saveState();
-          document.getElementById("coachOut").textContent = "Saved locally on this device.";
+          lastCoachMessage = "API key saved locally on this device.";
+          render();
         };
         document.getElementById("ruleTipBtn").onclick = () => {
-          document.getElementById("coachOut").textContent = "If hip pinch appears on split squats, swap to glute bridges or shorten stance and keep 1-2 RIR.";
+          lastCoachMessage = "Keep 1-2 RIR, exhale through effort (no Valsalva), and stop before any left hip pinch.";
+          render();
+        };
+        document.getElementById("genWorkoutBtn").onclick = generateWorkout;
+        document.getElementById("resetPlansBtn").onclick = () => {
+          state.plans = clonePlans();
+          saveState();
+          lastCoachMessage = "Restored default starter routines.";
+          render();
         };
         return;
       }
@@ -167,12 +497,12 @@ HTML
       if (activeMain === "cardio" && activeSub === "Log Session") {
         container.innerHTML = `
           <div class="card">
-            <strong>Cardio Session (${week})</strong>
+            <strong>Cardio Session (${escapeHtml(week)})</strong>
             <div class="row">
               <input id="cDist" placeholder="Distance (km)" />
               <input id="cMin" placeholder="Duration (min)" />
               <input id="cElev" placeholder="Elevation (m)" />
-              <button type="button" id="saveCardioBtn">Save &amp; Share</button>
+              <button type="button" class="primary" id="saveCardioBtn">Save &amp; Share</button>
             </div>
           </div>`;
         document.getElementById("saveCardioBtn").onclick = () => {
@@ -180,7 +510,8 @@ HTML
             week,
             dist: document.getElementById("cDist").value || "0",
             min: document.getElementById("cMin").value || "0",
-            elev: document.getElementById("cElev").value || "0"
+            elev: document.getElementById("cElev").value || "0",
+            date: new Date().toLocaleDateString()
           };
           state.cardio.unshift(entry);
           saveState();
@@ -190,19 +521,134 @@ HTML
         return;
       }
 
+      if (activeMain === "cardio") {
+        container.innerHTML = `
+          <div class="card">
+            <strong>Cardio History</strong>
+            <p class="muted">Sessions logged: ${state.cardio.length}</p>
+            ${state.cardio.length
+              ? state.cardio.map(c => `<div class="group-block"><strong>${escapeHtml(c.week)}</strong> <span class="muted">(${escapeHtml(c.date || "")})</span><div class="muted">${escapeHtml(c.dist)} km in ${escapeHtml(c.min)} min (+${escapeHtml(c.elev)}m)</div></div>`).join("")
+              : `<div class="muted">No cardio sessions logged yet.</div>`}
+          </div>`;
+        return;
+      }
+
+      const groupedLogs = groupLogsByWeekAndDay();
       container.innerHTML = `
         <div class="card">
-          <strong>${activeMain === "gym" ? "Dashboard" : "Cardio History"}</strong>
-          <p class="muted">Gym sets: ${state.logs.length} &bull; Cardio sessions: ${state.cardio.length}</p>
-          ${state.cardio.map(c => `<div class="muted">${c.week}: ${c.dist} km, ${c.min} min, +${c.elev}m</div>`).join("")}
+          <div class="group-head">
+            <strong>Dashboard &bull; ${escapeHtml(week)}</strong>
+            <span class="muted">Weeks: ${state.weeks.length} &bull; Gym sets: ${state.logs.length} &bull; Cardio: ${state.cardio.length} &bull; Saved plans: ${state.workoutHistory.length}</span>
+          </div>
+          <div class="group-block">
+            <strong>Logged Sets Grouped by Week &amp; Day</strong>
+            ${groupedLogs.length
+              ? groupedLogs.map(g => `
+                  <div class="group-block">
+                    <strong>${escapeHtml(g.week)} &bull; ${escapeHtml(g.day)}</strong> <span class="muted">(${g.items.length} sets)</span>
+                    ${g.items.map(l => `<div class="muted">&bull; ${escapeHtml(l.exercise)}: ${escapeHtml(l.weight || "-")} &times; ${escapeHtml(l.reps || "-")} (RIR ${escapeHtml(l.rir || "-")})</div>`).join("")}
+                  </div>
+                `).join("")
+              : `<div class="muted" style="margin-top:6px;">No sets logged yet. Open Day A, Day B, Day C, or Warm-Up to save your first set.</div>`}
+          </div>
         </div>`;
     }
 
-    window.logSet = (day, exercise, i) => {
-      const weight = document.getElementById(`w_${i}`).value;
-      const reps = document.getElementById(`r_${i}`).value;
-      const rir = document.getElementById(`rir_${i}`).value;
-      state.logs.push({ week: document.getElementById("weekSelect").value, day, exercise, weight, reps, rir });
+    function saveWorkoutSnapshot(week, day, exercises, source) {
+      state.plans[day] = [...exercises];
+      state.workoutHistory.unshift({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        date: new Date().toLocaleDateString(),
+        week,
+        day,
+        source,
+        exercises: [...exercises]
+      });
+      saveState();
+    }
+
+    window.loadHistoryWorkout = (id) => {
+      const item = state.workoutHistory.find(h => h.id === id);
+      if (!item) return;
+      state.plans[item.day] = [...item.exercises];
+      saveState();
+      activeMain = "gym";
+      activeSub = item.day;
+      lastCoachMessage = `Loaded ${item.week} · ${item.day} from history.`;
+      render();
+    };
+
+    window.deleteHistoryWorkout = (id) => {
+      state.workoutHistory = state.workoutHistory.filter(h => h.id !== id);
+      saveState();
+      lastCoachMessage = "Deleted workout snapshot from history.";
+      render();
+    };
+
+    async function generateWorkout() {
+      const week = getCurrentWeek();
+      const day = document.getElementById("genDaySelect").value;
+      const out = document.getElementById("coachOut");
+      out.textContent = `Generating ${week} · ${day}...`;
+
+      const constraints = "Rules: post-haemorrhoid banding safe (no Valsalva/breath-holding), avoid left hip pinch, anterior pelvic tilt focus, thalassaemia-aware pacing, 1-2 RIR. Return ONLY 3 short exercise names, one per line.";
+
+      if (state.apiKey) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [{
+                    text: `${constraints}\nCreate a fresh ${day} routine for ${week}. Current: ${(state.plans[day] || []).join(", ")}`
+                  }]
+                }]
+              })
+            }
+          );
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const lines = text
+            .split("\n")
+            .map(s => s.replace(/^[-*•\d.)\s]+/, "").trim())
+            .filter(Boolean)
+            .slice(0, 3);
+          if (lines.length === 3) {
+            saveWorkoutSnapshot(week, day, lines, "Gemini");
+            lastCoachMessage = `Generated & saved ${week} · ${day} via Gemini.`;
+            render();
+            return;
+          }
+        } catch {
+          // Fall back to safe offline pool below
+        }
+      }
+
+      const pool = SAFE_POOLS[day] || SAFE_POOLS["Day A"];
+      const currentKey = (state.plans[day] || []).join("|");
+      const next = pool.find(p => p.join("|") !== currentKey) || pool[0];
+      saveWorkoutSnapshot(week, day, next, "Offline");
+      lastCoachMessage = `Generated & saved offline ${week} · ${day} workout (no API key required).`;
+      render();
+    }
+
+    window.logSet = (day, i) => {
+      const exercise = (state.plans[day] || [])[i] || "Exercise";
+      const weight = document.getElementById(`w_${i}`)?.value || "";
+      const reps = document.getElementById(`r_${i}`)?.value || "";
+      const rir = document.getElementById(`rir_${i}`)?.value || "";
+      state.logs.push({
+        week: getCurrentWeek(),
+        day,
+        exercise,
+        weight,
+        reps,
+        rir,
+        loggedAt: new Date().toISOString()
+      });
       saveState();
       render();
     };
@@ -221,19 +667,41 @@ HTML
       };
     });
     document.querySelectorAll("[data-sec]").forEach(btn => {
-      btn.onclick = () => { clearInterval(timerId); timerId = null; remainingSec = Number(btn.dataset.sec); updateTimer(); };
+      btn.onclick = () => {
+        clearInterval(timerId);
+        timerId = null;
+        remainingSec = Number(btn.dataset.sec);
+        updateTimer();
+      };
     });
     document.getElementById("timerStart").onclick = () => {
       if (timerId) return;
       timerId = setInterval(() => {
-        if (remainingSec > 0) { remainingSec -= 1; updateTimer(); }
-        else { clearInterval(timerId); timerId = null; }
+        if (remainingSec > 0) {
+          remainingSec -= 1;
+          updateTimer();
+        } else {
+          clearInterval(timerId);
+          timerId = null;
+        }
       }, 1000);
     };
-    document.getElementById("timerReset").onclick = () => { clearInterval(timerId); timerId = null; remainingSec = 90; updateTimer(); };
-    document.getElementById("weekSelect").onchange = render;
+    document.getElementById("timerReset").onclick = () => {
+      clearInterval(timerId);
+      timerId = null;
+      remainingSec = 90;
+      updateTimer();
+    };
+    document.getElementById("weekSelect").onchange = (e) => {
+      state.selectedWeek = e.target.value;
+      saveState();
+      render();
+    };
+    document.getElementById("addWeekBtn").onclick = addNewWeek;
+    document.getElementById("delWeekBtn").onclick = deleteSelectedWeek;
     document.getElementById("exportCsvBtn").onclick = exportCSV;
-    document.getElementById("backupJsonBtn").onclick = () => downloadFile("workout-tracker-backup.json", JSON.stringify(state, null, 2), "application/json");
+    document.getElementById("backupJsonBtn").onclick = () =>
+      downloadFile("workout-tracker-backup.json", JSON.stringify(state, null, 2), "application/json");
 
     updateTimer();
     render();
