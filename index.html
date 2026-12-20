@@ -16,6 +16,9 @@
       --warn-line: #ecd3a1;
       --line: #e3dfd7;
       --ok: #256347;
+      --ok-soft: #e7f4ee;
+      --info-bg: #eef4f7;
+      --info-line: #c9dbe3;
     }
     * { box-sizing: border-box; }
     body {
@@ -54,9 +57,9 @@
       color: var(--ink);
     }
     button { cursor: pointer; }
-    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active, button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.danger { color: #8f2d22; border-color: #e2b8b2; background: #fff8f7; }
+    button.ok-btn { background: var(--ok); color: #fff; border-color: var(--ok); }
     .btn-sm { padding: 6px 9px; font-size: 13px; }
     .bar {
       background: #efece6;
@@ -81,7 +84,39 @@
       gap: 8px;
       margin-top: 10px;
     }
-    @media (max-width: 680px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    @media (max-width: 680px) {
+      .row, .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-3 { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      background: #f5f3ee;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 700; display: block; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .prev-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
     .muted { color: var(--muted); font-size: 13px; }
     .badge {
       display: inline-block;
@@ -91,6 +126,10 @@
       padding: 2px 9px;
       font-size: 12px;
       font-weight: 600;
+    }
+    .badge-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
     }
     .group-block {
       border-top: 1px solid var(--line);
@@ -113,6 +152,27 @@
       font-size: 13px;
     }
     .status-ok { color: var(--ok); font-weight: 600; }
+    .video-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .video-link:hover { text-decoration: underline; }
+    .chat-box {
+      background: #faf9f6;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .chat-msg { margin-bottom: 10px; font-size: 14px; }
+    .chat-msg:last-child { margin-bottom: 0; }
+    .chat-role { font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--muted); }
     details > summary { cursor: pointer; user-select: none; }
   </style>
 </head>
@@ -156,47 +216,84 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fitness_tracker_v2";
+    const STORAGE_KEY = "fitness_tracker_v3";
     const DEFAULT_WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"];
+
+    const DEFAULT_WARMUP = [
+      {
+        name: "90/90 Hip Switch (Pain-Free Range)",
+        prescription: "2 sets × 6–8 slow reps per side",
+        summary: "Keep your torso tall and exhale as knees rotate. Stop well before any left hip pinch.",
+        videoUrl: "https://www.youtube.com/results?search_query=90+90+hip+switch+form+tutorial"
+      },
+      {
+        name: "Glute Bridge (Exhale on Press)",
+        prescription: "2 sets × 10–12 reps",
+        summary: "Tuck the tailbone gently to address anterior pelvic tilt, squeeze glutes at the top, and avoid arching your lower back.",
+        videoUrl: "https://www.youtube.com/results?search_query=glute+bridge+posterior+pelvic+tilt+form"
+      },
+      {
+        name: "Cat-Cow Breathing",
+        prescription: "1–2 sets × 8 slow breaths",
+        summary: "Move gently through spine flexion and extension. Continuous nasal/mouth breathing with zero breath-holding.",
+        videoUrl: "https://www.youtube.com/results?search_query=cat+cow+breathing+mobility+form"
+      }
+    ];
+
     const DEFAULT_PLANS = {
-      "Warm-Up": [
-        "90/90 Hip Switch (Pain-Free Range)",
-        "Glute Bridge (Exhale on Press)",
-        "Cat-Cow Breathing"
-      ],
       "Day A": [
-        "Split Squat / Supported Lunge",
-        "Chest-Supported Row",
-        "Dead Bug (No Brace)"
+        { name: "Split Squat / Supported Lunge", sets: "3", reps: "8–10 / leg", note: "Short stance, slight forward lean, stop before left hip pinch." },
+        { name: "Chest-Supported Row", sets: "3", reps: "10–12", note: "Exhale on the pull, keep shoulders down." },
+        { name: "Dead Bug (No Brace)", sets: "2–3", reps: "8 / side", note: "Gentle exhale as leg lowers; keep lower back soft on mat." }
       ],
       "Day B": [
-        "Romanian Deadlift (Light, 1-2 RIR)",
-        "Lat Pulldown",
-        "Pallof Press"
+        { name: "Romanian Deadlift (Light, 1-2 RIR)", sets: "3", reps: "8–10", note: "Hinge hips back without holding breath; stop at mid-shin if tight." },
+        { name: "Lat Pulldown", sets: "3", reps: "10–12", note: "Smooth control, steady exhale through effort." },
+        { name: "Pallof Press", sets: "2–3", reps: "10 / side", note: "Stand tall, gentle rib stack, continuous breathing." }
       ],
       "Day C": [
-        "Step-Ups (Left Hip Pinch-Free)",
-        "Incline DB Press",
-        "Bird-Dog"
+        { name: "Step-Ups (Left Hip Pinch-Free)", sets: "3", reps: "8–10 / leg", note: "Use a low-to-moderate box height that stays pinch-free." },
+        { name: "Incline DB Press", sets: "3", reps: "10–12", note: "1–2 RIR, exhale pressing up." },
+        { name: "Bird-Dog", sets: "2–3", reps: "8 / side", note: "Pause 2 seconds at extension without arching lower back." }
       ]
     };
 
     const SAFE_POOLS = {
-      "Warm-Up": [
-        ["90/90 Hip Switch (Pain-Free Range)", "Glute Bridge (Exhale on Press)", "Cat-Cow Breathing"],
-        ["Banded Clamshells", "Diaphragmatic Rib Expansion", "Standing Hip Circles (Light)"]
-      ],
       "Day A": [
-        ["Split Squat / Supported Lunge", "Chest-Supported Row", "Dead Bug (No Brace)"],
-        ["Reverse Lunge (Short Stance)", "Single-Arm Cable Row", "Side Plank (Knees, Steady Breath)"]
+        [
+          { name: "Split Squat / Supported Lunge", sets: "3", reps: "8–10 / leg", note: "Hold support if needed; stay pinch-free." },
+          { name: "Chest-Supported Row", sets: "3", reps: "10–12", note: "Exhale on pull." },
+          { name: "Dead Bug (No Brace)", sets: "2–3", reps: "8 / side", note: "Continuous breathing." }
+        ],
+        [
+          { name: "Reverse Lunge (Short Stance)", sets: "3", reps: "8–10 / leg", note: "Keep front shin vertical." },
+          { name: "Single-Arm Cable Row", sets: "3", reps: "10–12 / arm", note: "Avoid twisting lower back." },
+          { name: "Side Plank (Knees, Steady Breath)", sets: "2", reps: "20–30s / side", note: "No breath-holding." }
+        ]
       ],
       "Day B": [
-        ["Romanian Deadlift (Light, 1-2 RIR)", "Lat Pulldown", "Pallof Press"],
-        ["Cable Pull-Through", "Seated Row (Neutral Grip)", "Farmer Carry (Light, Unrushed)"]
+        [
+          { name: "Romanian Deadlift (Light, 1-2 RIR)", sets: "3", reps: "8–10", note: "Light load, smooth hinge." },
+          { name: "Lat Pulldown", sets: "3", reps: "10–12", note: "Control the return." },
+          { name: "Pallof Press", sets: "2–3", reps: "10 / side", note: "Exhale on press out." }
+        ],
+        [
+          { name: "Cable Pull-Through", sets: "3", reps: "12", note: "Glute-focused hinge, easy on back." },
+          { name: "Seated Row (Neutral Grip)", sets: "3", reps: "10–12", note: "Keep chest tall." },
+          { name: "Farmer Carry (Light, Unrushed)", sets: "2", reps: "30m walk", note: "Pace for breathing/fatigue." }
+        ]
       ],
       "Day C": [
-        ["Step-Ups (Left Hip Pinch-Free)", "Incline DB Press", "Bird-Dog"],
-        ["Box Step-Downs (Controlled)", "Landmine Press (Standing)", "Short Steady Walk / Mobility"]
+        [
+          { name: "Step-Ups (Left Hip Pinch-Free)", sets: "3", reps: "8–10 / leg", note: "Moderate box height." },
+          { name: "Incline DB Press", sets: "3", reps: "10–12", note: "Exhale on press." },
+          { name: "Bird-Dog", sets: "2–3", reps: "8 / side", note: "Gentle core control." }
+        ],
+        [
+          { name: "Box Step-Downs (Controlled)", sets: "3", reps: "8 / leg", note: "Slow eccentric, knee tracks straight." },
+          { name: "Landmine Press (Standing)", sets: "3", reps: "10 / arm", note: "Keep ribs stacked." },
+          { name: "Short Steady Walk / Mobility", sets: "1", reps: "5–8 min", note: "Easy recovery pace." }
+        ]
       ]
     };
 
@@ -207,8 +304,31 @@
     let timerId = null;
     let lastCoachMessage = "";
 
+    // Live GPS Run Tracker State
+    let runWatchId = null;
+    let runTimerId = null;
+    let runWakeLock = null;
+    let runStatus = "idle"; // idle | running | paused
+    let runElapsedSec = 0;
+    let runDistanceKm = 0;
+    let runElevationM = 0;
+    let runLastCoord = null;
+    let runError = "";
+
     function clonePlans() {
       return JSON.parse(JSON.stringify(DEFAULT_PLANS));
+    }
+
+    function normalizeExercise(item) {
+      if (typeof item === "string") {
+        return { name: item, sets: "3", reps: "8–12", note: "Keep breathing steady; stop before left hip pinch." };
+      }
+      return {
+        name: item.name || "Exercise",
+        sets: item.sets || "3",
+        reps: item.reps || "8–12",
+        note: item.note || "Keep breathing steady; stop before left hip pinch."
+      };
     }
 
     function loadState() {
@@ -220,17 +340,20 @@
           apiKey: "",
           plans: clonePlans(),
           workoutHistory: [],
+          coachChat: [],
           weeks: [...DEFAULT_WEEKS],
           selectedWeek: "Week 4"
         };
         const merged = Object.assign(base, parsed);
         merged.plans = Object.assign(clonePlans(), parsed.plans || {});
+        Object.keys(merged.plans).forEach(day => {
+          merged.plans[day] = (merged.plans[day] || []).map(normalizeExercise);
+        });
         if (!Array.isArray(merged.workoutHistory)) merged.workoutHistory = [];
         if (!Array.isArray(merged.logs)) merged.logs = [];
         if (!Array.isArray(merged.cardio)) merged.cardio = [];
-        if (!Array.isArray(merged.weeks) || merged.weeks.length === 0) {
-          merged.weeks = [...DEFAULT_WEEKS];
-        }
+        if (!Array.isArray(merged.coachChat)) merged.coachChat = [];
+        if (!Array.isArray(merged.weeks) || merged.weeks.length === 0) merged.weeks = [...DEFAULT_WEEKS];
         if (!merged.weeks.includes(merged.selectedWeek)) {
           merged.selectedWeek = merged.weeks[merged.weeks.length - 1];
         }
@@ -242,6 +365,7 @@
           apiKey: "",
           plans: clonePlans(),
           workoutHistory: [],
+          coachChat: [],
           weeks: [...DEFAULT_WEEKS],
           selectedWeek: "Week 4"
         };
@@ -252,9 +376,34 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
     function getCurrentWeek() {
       const sel = document.getElementById("weekSelect");
       return (sel && sel.value) ? sel.value : state.selectedWeek;
+    }
+
+    function getPreviousWeekLabel(currentWeek) {
+      const idx = state.weeks.indexOf(currentWeek);
+      if (idx > 0) return state.weeks[idx - 1];
+      return null;
+    }
+
+    function getPreviousWeekLog(currentWeek, day, exerciseName) {
+      const prevWeek = getPreviousWeekLabel(currentWeek);
+      if (!prevWeek) return null;
+      const matches = state.logs.filter(
+        l => l.week === prevWeek && l.day === day && l.exercise.toLowerCase() === exerciseName.toLowerCase()
+      );
+      if (!matches.length) return null;
+      return { week: prevWeek, entry: matches[matches.length - 1] };
     }
 
     function renderWeekSelect() {
@@ -269,11 +418,10 @@
     }
 
     function addNewWeek() {
-      const nums = state.weeks
-        .map(w => {
-          const m = String(w).match(/(\d+)/);
-          return m ? parseInt(m[1], 10) : 0;
-        });
+      const nums = state.weeks.map(w => {
+        const m = String(w).match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
       const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
       const newLabel = `Week ${nextNum}`;
       state.weeks.push(newLabel);
@@ -286,36 +434,154 @@
 
     function deleteSelectedWeek() {
       if (state.weeks.length <= 1) {
-        alert("You need to keep at least one week in the tracker.");
+        alert("Keep at least one week in the tracker.");
         return;
       }
       const target = getCurrentWeek();
       const logCount = state.logs.filter(l => l.week === target).length;
       const cardioCount = state.cardio.filter(c => c.week === target).length;
-      const planCount = state.workoutHistory.filter(h => h.week === target).length;
-
       let msg = `Remove "${target}" from your weeks list?`;
-      if (logCount || cardioCount || planCount) {
-        msg += `\n\nFound ${logCount} gym set(s), ${cardioCount} cardio session(s), and ${planCount} saved workout(s) for ${target}. Your logged history will be kept safely.`;
+      if (logCount || cardioCount) {
+        msg += `
+
+Found ${logCount} gym set(s) and ${cardioCount} cardio session(s). Your logged history will be kept safely.`;
       }
       if (!confirm(msg)) return;
-
       const idx = state.weeks.indexOf(target);
       state.weeks = state.weeks.filter(w => w !== target);
       state.selectedWeek = state.weeks[Math.max(0, idx - 1)];
       saveState();
       renderWeekSelect();
-      lastCoachMessage = `Removed ${target}.`;
       render();
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+    function formatClock(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) runWakeLock = await navigator.wakeLock.request("screen");
+      } catch {}
+    }
+
+    function releaseWakeLock() {
+      if (runWakeLock) {
+        runWakeLock.release().catch(() => {});
+        runWakeLock = null;
+      }
+    }
+
+    function startOrResumeRun() {
+      if (runStatus === "running") return;
+      runError = "";
+      runStatus = "running";
+      requestWakeLock();
+
+      runTimerId = setInterval(() => {
+        runElapsedSec += 1;
+        updateLiveRunDOM();
+      }, 1000);
+
+      if (navigator.geolocation) {
+        runWatchId = navigator.geolocation.watchPosition(
+          pos => {
+            const { latitude, longitude, altitude, accuracy } = pos.coords;
+            if (accuracy && accuracy > 60) return; // ignore noisy jumps
+            if (runLastCoord) {
+              const d = haversineKm(runLastCoord.lat, runLastCoord.lon, latitude, longitude);
+              if (d >= 0.005 && d < 0.5) runDistanceKm += d;
+              if (altitude != null && runLastCoord.alt != null) {
+                const diff = altitude - runLastCoord.alt;
+                if (diff > 1.5 && diff < 30) runElevationM += diff;
+              }
+            }
+            runLastCoord = { lat: latitude, lon: longitude, alt: altitude };
+            updateLiveRunDOM();
+          },
+          err => {
+            runError = "GPS unavailable (" + err.message + "). Timer is still running—you can enter distance/elevation manually below.";
+            updateLiveRunDOM();
+          },
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        );
+      } else {
+        runError = "GPS not supported on this browser. Timer is running—enter distance/elevation manually below.";
+      }
+      render();
+    }
+
+    function pauseRun() {
+      if (runStatus !== "running") return;
+      runStatus = "paused";
+      clearInterval(runTimerId);
+      runTimerId = null;
+      if (runWatchId != null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(runWatchId);
+        runWatchId = null;
+      }
+      runLastCoord = null;
+      releaseWakeLock();
+      render();
+    }
+
+    function stopAndFillRun() {
+      pauseRun();
+      runStatus = "idle";
+      const distEl = document.getElementById("cDist");
+      const minEl = document.getElementById("cMin");
+      const elevEl = document.getElementById("cElev");
+      if (distEl) distEl.value = runDistanceKm.toFixed(2);
+      if (minEl) minEl.value = (runElapsedSec / 60).toFixed(1);
+      if (elevEl) elevEl.value = Math.round(runElevationM);
+      updateLiveRunDOM();
+      render();
+      if (document.getElementById("cDist")) {
+        document.getElementById("cDist").value = runDistanceKm.toFixed(2);
+        document.getElementById("cMin").value = (runElapsedSec / 60).toFixed(1);
+        document.getElementById("cElev").value = Math.round(runElevationM);
+      }
+    }
+
+    function resetLiveRun() {
+      pauseRun();
+      runStatus = "idle";
+      runElapsedSec = 0;
+      runDistanceKm = 0;
+      runElevationM = 0;
+      runLastCoord = null;
+      runError = "";
+      render();
+    }
+
+    function updateLiveRunDOM() {
+      const t = document.getElementById("liveTime");
+      const d = document.getElementById("liveDist");
+      const e = document.getElementById("liveElev");
+      const p = document.getElementById("livePace");
+      const er = document.getElementById("liveErr");
+      if (t) t.textContent = formatClock(runElapsedSec);
+      if (d) d.textContent = `${runDistanceKm.toFixed(2)} km`;
+      if (e) e.textContent = `${Math.round(runElevationM)} m`;
+      if (p) {
+        p.textContent = runDistanceKm > 0.05
+          ? `${((runElapsedSec / 60) / runDistanceKm).toFixed(1)} min/km`
+          : "--";
+      }
+      if (er) er.textContent = runError;
     }
 
     function downloadFile(filename, content, mime) {
@@ -329,13 +595,11 @@
     }
 
     function exportCSV() {
-      const rows = [["Week", "Day", "Exercise", "Weight", "Reps", "RIR", "LoggedAt"]];
+      const rows = [["Week", "Day", "Exercise", "TargetSetsReps", "Weight", "Reps", "RIR", "LoggedAt"]];
       for (const l of state.logs) {
-        rows.push([l.week, l.day, l.exercise, l.weight, l.reps, l.rir, l.loggedAt || ""]);
+        rows.push([l.week, l.day, l.exercise, l.target || "", l.weight, l.reps, l.rir, l.loggedAt || ""]);
       }
-      const csv = rows
-        .map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(","))
-        .join("\n");
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
       downloadFile("workout-tracker-logs.csv", csv, "text/csv");
     }
 
@@ -367,9 +631,7 @@
       const groups = new Map();
       for (const log of state.logs) {
         const key = `${log.week || state.selectedWeek} || ${log.day || "Day A"}`;
-        if (!groups.has(key)) {
-          groups.set(key, { week: log.week || state.selectedWeek, day: log.day || "Day A", items: [] });
-        }
+        if (!groups.has(key)) groups.set(key, { week: log.week || state.selectedWeek, day: log.day || "Day A", items: [] });
         groups.get(key).items.push(log);
       }
       return Array.from(groups.values());
@@ -381,44 +643,103 @@
       const container = document.getElementById("viewContainer");
       const week = getCurrentWeek();
 
+      // WARM-UP VIEW (Summaries + Video Links)
+      if (activeMain === "gym" && activeSub === "Warm-Up") {
+        container.innerHTML = `
+          <div class="card">
+            <div class="group-head">
+              <strong>Warm-Up &amp; Mobility (${escapeHtml(week)})</strong>
+              <span class="badge">${DEFAULT_WARMUP.length} drills</span>
+            </div>
+            <p class="muted" style="margin-top:6px;">Complete gently before Days A, B, or C. Never force through a left hip pinch.</p>
+          </div>
+          ${DEFAULT_WARMUP.map(w => `
+            <div class="card">
+              <div class="group-head">
+                <strong>${escapeHtml(w.name)}</strong>
+                <span class="badge">${escapeHtml(w.prescription)}</span>
+              </div>
+              <p class="muted" style="margin:6px 0 4px;">${escapeHtml(w.summary)}</p>
+              <a class="video-link" href="${escapeHtml(w.videoUrl)}" target="_blank" rel="noopener noreferrer">&#9654; Watch Form Video (YouTube)</a>
+            </div>
+          `).join("")}`;
+        return;
+      }
+
+      // DAYS A, B, C (Sets x Reps + Last Week Reference + Add/Delete Exercise)
       if (activeMain === "gym" && state.plans[activeSub]) {
         const exercises = state.plans[activeSub];
-        const recentForDay = state.logs
-          .filter(l => l.week === week && l.day === activeSub)
-          .slice(-6)
-          .reverse();
+        const prevWeek = getPreviousWeekLabel(week);
+        const recentForDay = state.logs.filter(l => l.week === week && l.day === activeSub).slice(-10).reverse();
 
         container.innerHTML = `
           <div class="card">
             <div class="group-head">
               <div>
                 <strong>${escapeHtml(week)} &bull; ${escapeHtml(activeSub)}</strong>
-                <div class="muted">Active grouped routine &bull; Saved locally</div>
+                <div class="muted">${prevWeek ? `Comparing against ${escapeHtml(prevWeek)} logged weights` : "First week — no previous week yet"}</div>
               </div>
               <span class="badge">${exercises.length} exercises</span>
             </div>
           </div>
-          ${exercises.map((ex, i) => `
-            <div class="card">
-              <strong>${escapeHtml(ex)}</strong>
-              <div class="muted">Keep breathing steady; stop before any left hip pinch.</div>
-              <div class="row">
-                <input placeholder="Weight (kg/lb)" id="w_${i}" />
-                <input placeholder="Reps" id="r_${i}" />
-                <input placeholder="RIR (1-2)" id="rir_${i}" />
-                <button type="button" class="primary" onclick="logSet('${escapeHtml(activeSub)}', ${i})">Save Set</button>
+
+          ${exercises.map((ex, i) => {
+            const prev = getPreviousWeekLog(week, activeSub, ex.name);
+            return `
+              <div class="card">
+                <div class="group-head">
+                  <div>
+                    <strong>${escapeHtml(ex.name)}</strong>
+                    <span class="badge" style="margin-left:6px;">${escapeHtml(ex.sets)} sets &times; ${escapeHtml(ex.reps)}</span>
+                  </div>
+                  <button type="button" class="btn-sm danger" onclick="deleteExercise('${escapeHtml(activeSub)}', ${i})">Delete</button>
+                </div>
+                <div class="muted" style="margin-top:4px;">${escapeHtml(ex.note)}</div>
+                <div class="prev-box">
+                  ${prev
+                    ? `<strong>Last week (${escapeHtml(prev.week)}):</strong> ${escapeHtml(prev.entry.weight || "—")} &times; ${escapeHtml(prev.entry.reps || "—")} reps (RIR ${escapeHtml(prev.entry.rir || "—")})`
+                    : `<strong>Last week (${escapeHtml(prevWeek || "none")}):</strong> No weight recorded yet.`}
+                </div>
+                <div class="row">
+                  <input placeholder="Weight (kg/lb)" id="w_${i}" value="${prev && prev.entry.weight ? escapeHtml(prev.entry.weight) : ""}" />
+                  <input placeholder="Reps done" id="r_${i}" />
+                  <input placeholder="RIR (1-2)" id="rir_${i}" />
+                  <button type="button" class="primary" onclick="logSet('${escapeHtml(activeSub)}', ${i})">Save Set</button>
+                </div>
               </div>
+            `;
+          }).join("")}
+
+          <div class="card">
+            <strong>+ Add Exercise to ${escapeHtml(activeSub)}</strong>
+            <div class="row">
+              <input id="newExName" placeholder="Exercise name" />
+              <input id="newExSets" placeholder="Sets (e.g. 3)" value="3" />
+              <input id="newExReps" placeholder="Reps (e.g. 10-12)" value="10-12" />
+              <button type="button" class="primary" id="addExBtn">Add Exercise</button>
             </div>
-          `).join("")}
+          </div>
+
           <div class="card">
             <strong>Logged Sets for ${escapeHtml(week)} &bull; ${escapeHtml(activeSub)}</strong>
             ${recentForDay.length
               ? recentForDay.map(l => `<div class="muted" style="margin-top:6px;">&bull; ${escapeHtml(l.exercise)}: ${escapeHtml(l.weight || "-")} &times; ${escapeHtml(l.reps || "-")} (RIR ${escapeHtml(l.rir || "-")})</div>`).join("")
               : `<div class="muted" style="margin-top:6px;">No sets logged for this day yet.</div>`}
           </div>`;
+
+        document.getElementById("addExBtn").onclick = () => {
+          const name = document.getElementById("newExName").value.trim();
+          const sets = document.getElementById("newExSets").value.trim() || "3";
+          const reps = document.getElementById("newExReps").value.trim() || "10-12";
+          if (!name) return;
+          state.plans[activeSub].push({ name, sets, reps, note: "Keep breathing steady; stop before left hip pinch." });
+          saveState();
+          render();
+        };
         return;
       }
 
+      // COACH & EDIT (AI Q&A Chat + Workout Generator + Grouped History)
       if (activeMain === "gym" && activeSub === "Coach & Edit") {
         const historyHtml = state.workoutHistory.length
           ? state.workoutHistory.map(h => `
@@ -429,75 +750,122 @@
                     <span class="muted">(${escapeHtml(h.source)} &bull; ${escapeHtml(h.date)})</span>
                   </div>
                   <div style="display:flex; gap:6px;">
-                    <button type="button" onclick="loadHistoryWorkout('${escapeHtml(h.id)}')">Use</button>
-                    <button type="button" class="danger" onclick="deleteHistoryWorkout('${escapeHtml(h.id)}')">Delete</button>
+                    <button type="button" class="btn-sm" onclick="loadHistoryWorkout('${escapeHtml(h.id)}')">Use</button>
+                    <button type="button" class="btn-sm danger" onclick="deleteHistoryWorkout('${escapeHtml(h.id)}')">Delete</button>
                   </div>
                 </div>
                 <div class="pill-list">
-                  ${(h.exercises || []).map(ex => `<span class="pill">${escapeHtml(ex)}</span>`).join("")}
+                  ${(h.exercises || []).map(ex => {
+                    const obj = normalizeExercise(ex);
+                    return `<span class="pill">${escapeHtml(obj.name)} (${escapeHtml(obj.sets)}×${escapeHtml(obj.reps)})</span>`;
+                  }).join("")}
                 </div>
               </div>
             `).join("")
-          : `<div class="muted" style="margin-top:8px;">No saved workout snapshots yet. Click <strong>Generate &amp; Save</strong> above to start your grouped workout history.</div>`;
+          : `<div class="muted" style="margin-top:8px;">No saved workout snapshots yet. Click <strong>Generate &amp; Save</strong> above to start your history.</div>`;
+
+        const chatHtml = state.coachChat.length
+          ? state.coachChat.map(m => `
+              <div class="chat-msg">
+                <div class="chat-role">${escapeHtml(m.role)}</div>
+                <div>${escapeHtml(m.text)}</div>
+              </div>
+            `).join("")
+          : `<div class="muted">Ask anything about swaps, form, hip pinch, sets/reps, or pacing—your constraints are included automatically.</div>`;
 
         container.innerHTML = `
           <div class="card">
             <div class="group-head">
-              <strong>Coach, Generator &amp; Workout History</strong>
-              <span class="badge">All-in-One</span>
+              <strong>AI Coach, Q&amp;A &amp; Workout Generator</strong>
+              <span class="badge">${state.apiKey ? "Gemini Key Saved" : "Offline Mode"}</span>
             </div>
-            <p class="muted" style="margin-top:6px;">API key stays only in this browser &mdash; never paste it into GitHub. Generated workouts are grouped and saved to your local history.</p>
+            <p class="muted" style="margin-top:6px;">Your Gemini API key stays strictly in this browser &mdash; never paste it into GitHub.</p>
 
-            <label class="muted" for="apiKeyInput">Optional Gemini API Key</label>
-            <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key (optional)" value="${escapeHtml(state.apiKey || "")}" style="width:100%; margin:6px 0 10px;" />
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <label class="muted" for="apiKeyInput">Gemini API Key (unlocks live AI answers &amp; custom workout plans)</label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px;">
+              <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key" value="${escapeHtml(state.apiKey || "")}" style="flex:1; min-width:200px;" />
               <button type="button" id="saveKeyBtn">Save Key</button>
-              <button type="button" id="ruleTipBtn">Safety Tip</button>
-              <select id="genDaySelect">
-                <option value="Day A">Day A</option>
-                <option value="Day B">Day B</option>
-                <option value="Day C">Day C</option>
-                <option value="Warm-Up">Warm-Up</option>
-              </select>
-              <button type="button" class="primary" id="genWorkoutBtn">Generate &amp; Save</button>
-              <button type="button" id="resetPlansBtn">Reset Defaults</button>
             </div>
 
-            <p id="coachOut" class="muted" style="margin:10px 0 12px;">
-              ${lastCoachMessage ? `<span class="status-ok">${escapeHtml(lastCoachMessage)}</span>` : `Target: ${escapeHtml(week)} &bull; Logged sets: ${state.logs.length} &bull; Saved workouts: ${state.workoutHistory.length}`}
-            </p>
+            <div class="group-block">
+              <strong>Ask the AI Coach</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <input id="coachQuestion" placeholder="e.g. Swap split squats if my left hip pinches..." style="flex:1; min-width:200px;" />
+                <button type="button" class="primary" id="askCoachBtn">Ask Coach</button>
+              </div>
+              <div class="chat-box" id="chatBox">${chatHtml}</div>
+            </div>
 
-            <details open>
-              <summary><strong>Past Workouts History (${state.workoutHistory.length})</strong></summary>
-              ${historyHtml}
-            </details>
+            <div class="group-block">
+              <strong>Generate &amp; Save Workout Plan</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px;">
+                <select id="genDaySelect">
+                  <option value="Day A">Day A</option>
+                  <option value="Day B">Day B</option>
+                  <option value="Day C">Day C</option>
+                </select>
+                <button type="button" class="primary" id="genWorkoutBtn">Generate &amp; Save</button>
+                <button type="button" id="resetPlansBtn">Reset Defaults</button>
+              </div>
+              <p id="coachOut" class="muted" style="margin:8px 0 4px;">
+                ${lastCoachMessage ? `<span class="status-ok">${escapeHtml(lastCoachMessage)}</span>` : `Target: ${escapeHtml(week)} &bull; Saved plans: ${state.workoutHistory.length}`}
+              </p>
+            </div>
+
+            <div class="group-block">
+              <details open>
+                <summary><strong>Past Workouts History (${state.workoutHistory.length})</strong></summary>
+                ${historyHtml}
+              </details>
+            </div>
           </div>`;
 
         document.getElementById("saveKeyBtn").onclick = () => {
           state.apiKey = document.getElementById("apiKeyInput").value.trim();
           saveState();
-          lastCoachMessage = "API key saved locally on this device.";
+          lastCoachMessage = state.apiKey ? "API key saved locally. Live AI coach enabled." : "Cleared API key (offline mode).";
           render();
         };
-        document.getElementById("ruleTipBtn").onclick = () => {
-          lastCoachMessage = "Keep 1-2 RIR, exhale through effort (no Valsalva), and stop before any left hip pinch.";
-          render();
-        };
+        document.getElementById("askCoachBtn").onclick = askCoach;
         document.getElementById("genWorkoutBtn").onclick = generateWorkout;
         document.getElementById("resetPlansBtn").onclick = () => {
           state.plans = clonePlans();
           saveState();
-          lastCoachMessage = "Restored default starter routines.";
+          lastCoachMessage = "Restored default Day A/B/C routines.";
           render();
         };
         return;
       }
 
+      // CARDIO LIVE GPS RECORDER + MANUAL SAVE
       if (activeMain === "cardio" && activeSub === "Log Session") {
+        const paceTxt = runDistanceKm > 0.05 ? `${((runElapsedSec / 60) / runDistanceKm).toFixed(1)} min/km` : "--";
         container.innerHTML = `
           <div class="card">
-            <strong>Cardio Session (${escapeHtml(week)})</strong>
+            <div class="group-head">
+              <strong>Live GPS Run &amp; Cardio Recorder (${escapeHtml(week)})</strong>
+              <span class="badge ${runStatus === "running" ? "badge-ok" : ""}">${escapeHtml(runStatus.toUpperCase())}</span>
+            </div>
+            <p class="muted" style="margin:6px 0;">Uses your phone's GPS while this page stays open to track time, distance, and elevation gain.</p>
+            <div class="stat-grid">
+              <div class="stat-box"><span class="stat-val" id="liveTime">${formatClock(runElapsedSec)}</span><span class="stat-lbl">Time</span></div>
+              <div class="stat-box"><span class="stat-val" id="liveDist">${runDistanceKm.toFixed(2)} km</span><span class="stat-lbl">Distance</span></div>
+              <div class="stat-box"><span class="stat-val" id="liveElev">${Math.round(runElevationM)} m</span><span class="stat-lbl">Elevation Gain</span></div>
+              <div class="stat-box"><span class="stat-val" id="livePace">${paceTxt}</span><span class="stat-lbl">Avg Pace</span></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              ${runStatus !== "running"
+                ? `<button type="button" class="ok-btn" id="runStartBtn">${runStatus === "paused" ? "Resume" : "Start"}</button>`
+                : `<button type="button" class="primary" id="runPauseBtn">Pause</button>`}
+              <button type="button" class="danger" id="runStopBtn">Stop &amp; Fill Below</button>
+              <button type="button" id="runResetBtn">Reset</button>
+            </div>
+            <div id="liveErr" class="muted" style="margin-top:8px; color:#8f2d22;">${escapeHtml(runError)}</div>
+          </div>
+
+          <div class="card">
+            <strong>Save Cardio Session (${escapeHtml(week)})</strong>
+            <div class="muted">Edit or enter numbers manually from your phone/watch before saving.</div>
             <div class="row">
               <input id="cDist" placeholder="Distance (km)" />
               <input id="cMin" placeholder="Duration (min)" />
@@ -505,12 +873,17 @@
               <button type="button" class="primary" id="saveCardioBtn">Save &amp; Share</button>
             </div>
           </div>`;
+
+        if (document.getElementById("runStartBtn")) document.getElementById("runStartBtn").onclick = startOrResumeRun;
+        if (document.getElementById("runPauseBtn")) document.getElementById("runPauseBtn").onclick = pauseRun;
+        document.getElementById("runStopBtn").onclick = stopAndFillRun;
+        document.getElementById("runResetBtn").onclick = resetLiveRun;
         document.getElementById("saveCardioBtn").onclick = () => {
           const entry = {
             week,
-            dist: document.getElementById("cDist").value || "0",
-            min: document.getElementById("cMin").value || "0",
-            elev: document.getElementById("cElev").value || "0",
+            dist: document.getElementById("cDist").value || runDistanceKm.toFixed(2) || "0",
+            min: document.getElementById("cMin").value || (runElapsedSec / 60).toFixed(1) || "0",
+            elev: document.getElementById("cElev").value || Math.round(runElevationM) || "0",
             date: new Date().toLocaleDateString()
           };
           state.cardio.unshift(entry);
@@ -533,6 +906,7 @@
         return;
       }
 
+      // DASHBOARD
       const groupedLogs = groupLogsByWeekAndDay();
       container.innerHTML = `
         <div class="card">
@@ -549,20 +923,48 @@
                     ${g.items.map(l => `<div class="muted">&bull; ${escapeHtml(l.exercise)}: ${escapeHtml(l.weight || "-")} &times; ${escapeHtml(l.reps || "-")} (RIR ${escapeHtml(l.rir || "-")})</div>`).join("")}
                   </div>
                 `).join("")
-              : `<div class="muted" style="margin-top:6px;">No sets logged yet. Open Day A, Day B, Day C, or Warm-Up to save your first set.</div>`}
+              : `<div class="muted" style="margin-top:6px;">No sets logged yet. Open Day A, Day B, or Day C to log your first set.</div>`}
           </div>
         </div>`;
     }
 
+    window.deleteExercise = (day, i) => {
+      if (!confirm(`Delete "${state.plans[day][i].name}" from ${day}?`)) return;
+      state.plans[day].splice(i, 1);
+      saveState();
+      render();
+    };
+
+    window.logSet = (day, i) => {
+      const ex = (state.plans[day] || [])[i];
+      if (!ex) return;
+      const weight = document.getElementById(`w_${i}`)?.value || "";
+      const reps = document.getElementById(`r_${i}`)?.value || "";
+      const rir = document.getElementById(`rir_${i}`)?.value || "";
+      state.logs.push({
+        week: getCurrentWeek(),
+        day,
+        exercise: ex.name,
+        target: `${ex.sets}×${ex.reps}`,
+        weight,
+        reps,
+        rir,
+        loggedAt: new Date().toISOString()
+      });
+      saveState();
+      render();
+    };
+
     function saveWorkoutSnapshot(week, day, exercises, source) {
-      state.plans[day] = [...exercises];
+      const normalized = exercises.map(normalizeExercise);
+      state.plans[day] = normalized;
       state.workoutHistory.unshift({
         id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
         date: new Date().toLocaleDateString(),
         week,
         day,
         source,
-        exercises: [...exercises]
+        exercises: normalized
       });
       saveState();
     }
@@ -570,7 +972,7 @@
     window.loadHistoryWorkout = (id) => {
       const item = state.workoutHistory.find(h => h.id === id);
       if (!item) return;
-      state.plans[item.day] = [...item.exercises];
+      state.plans[item.day] = (item.exercises || []).map(normalizeExercise);
       saveState();
       activeMain = "gym";
       activeSub = item.day;
@@ -581,17 +983,63 @@
     window.deleteHistoryWorkout = (id) => {
       state.workoutHistory = state.workoutHistory.filter(h => h.id !== id);
       saveState();
-      lastCoachMessage = "Deleted workout snapshot from history.";
       render();
     };
+
+    async function askCoach() {
+      const input = document.getElementById("coachQuestion");
+      const q = (input?.value || "").trim();
+      if (!q) return;
+      state.coachChat.push({ role: "You", text: q });
+      input.value = "";
+      saveState();
+      render();
+
+      const constraints = "You are a cautious, practical strength & mobility coach. User constraints: post-haemorrhoid banding safe (no Valsalva/breath-holding), avoid left hip pinch, anterior pelvic tilt focus, thalassaemia-aware pacing, keep 1-2 RIR. Answer concisely in 2-4 sentences.";
+      let reply = "";
+
+      if (state.apiKey) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `${constraints}
+Current week: ${getCurrentWeek()}
+User question: ${q}` }] }]
+              })
+            }
+          );
+          const data = await res.json();
+          reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        } catch {}
+      }
+
+      if (!reply) {
+        const lower = q.toLowerCase();
+        if (lower.includes("hip") || lower.includes("pinch")) {
+          reply = "Offline tip: Reduce range of motion or shorten your stance on lunges/split squats, or swap to glute bridges or shallow step-ups. Always stop before the pinch and keep 1–2 RIR.";
+        } else if (lower.includes("breath") || lower.includes("valsalva") || lower.includes("banding")) {
+          reply = "Offline tip: Exhale steadily through the hardest part of every rep and never hold your breath or bear down. Stand and walk gently between sets rather than sitting on benches.";
+        } else {
+          reply = "Offline tip: Save your Gemini API key above for custom AI answers. In the meantime, prioritize 1–2 RIR, continuous breathing, and resting longer if you feel thalassaemia-related fatigue.";
+        }
+      }
+
+      state.coachChat.push({ role: "Coach", text: reply });
+      saveState();
+      render();
+    }
 
     async function generateWorkout() {
       const week = getCurrentWeek();
       const day = document.getElementById("genDaySelect").value;
       const out = document.getElementById("coachOut");
-      out.textContent = `Generating ${week} · ${day}...`;
+      if (out) out.textContent = `Generating ${week} · ${day}...`;
 
-      const constraints = "Rules: post-haemorrhoid banding safe (no Valsalva/breath-holding), avoid left hip pinch, anterior pelvic tilt focus, thalassaemia-aware pacing, 1-2 RIR. Return ONLY 3 short exercise names, one per line.";
+      const constraints = "Rules: post-haemorrhoid banding safe (no Valsalva/breath-holding), avoid left hip pinch, anterior pelvic tilt focus, thalassaemia-aware pacing, 1-2 RIR. Return ONLY 3 exercises, one per line, in the exact format: Exercise Name | Sets | Reps | Short safety cue";
 
       if (state.apiKey) {
         try {
@@ -603,7 +1051,8 @@
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `${constraints}\nCreate a fresh ${day} routine for ${week}. Current: ${(state.plans[day] || []).join(", ")}`
+                    text: `${constraints}
+Create a fresh ${day} routine for ${week}.`
                   }]
                 }]
               })
@@ -611,47 +1060,27 @@
           );
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const lines = text
-            .split("\n")
-            .map(s => s.replace(/^[-*•\d.)\s]+/, "").trim())
-            .filter(Boolean)
-            .slice(0, 3);
+          const lines = text.split("\n").map(s => s.replace(/^[-*•\d.)\s]+/, "").trim()).filter(l => l.includes("|")).slice(0, 3);
           if (lines.length === 3) {
-            saveWorkoutSnapshot(week, day, lines, "Gemini");
+            const parsed = lines.map(l => {
+              const parts = l.split("|").map(p => p.trim());
+              return { name: parts[0], sets: parts[1] || "3", reps: parts[2] || "10-12", note: parts[3] || "Steady breathing, 1-2 RIR." };
+            });
+            saveWorkoutSnapshot(week, day, parsed, "Gemini");
             lastCoachMessage = `Generated & saved ${week} · ${day} via Gemini.`;
             render();
             return;
           }
-        } catch {
-          // Fall back to safe offline pool below
-        }
+        } catch {}
       }
 
       const pool = SAFE_POOLS[day] || SAFE_POOLS["Day A"];
-      const currentKey = (state.plans[day] || []).join("|");
-      const next = pool.find(p => p.join("|") !== currentKey) || pool[0];
+      const currentKey = (state.plans[day] || []).map(x => x.name).join("|");
+      const next = pool.find(p => p.map(x => x.name).join("|") !== currentKey) || pool[0];
       saveWorkoutSnapshot(week, day, next, "Offline");
-      lastCoachMessage = `Generated & saved offline ${week} · ${day} workout (no API key required).`;
+      lastCoachMessage = `Generated & saved offline ${week} · ${day} workout.`;
       render();
     }
-
-    window.logSet = (day, i) => {
-      const exercise = (state.plans[day] || [])[i] || "Exercise";
-      const weight = document.getElementById(`w_${i}`)?.value || "";
-      const reps = document.getElementById(`r_${i}`)?.value || "";
-      const rir = document.getElementById(`rir_${i}`)?.value || "";
-      state.logs.push({
-        week: getCurrentWeek(),
-        day,
-        exercise,
-        weight,
-        reps,
-        rir,
-        loggedAt: new Date().toISOString()
-      });
-      saveState();
-      render();
-    };
 
     function updateTimer() {
       const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
@@ -667,31 +1096,16 @@
       };
     });
     document.querySelectorAll("[data-sec]").forEach(btn => {
-      btn.onclick = () => {
-        clearInterval(timerId);
-        timerId = null;
-        remainingSec = Number(btn.dataset.sec);
-        updateTimer();
-      };
+      btn.onclick = () => { clearInterval(timerId); timerId = null; remainingSec = Number(btn.dataset.sec); updateTimer(); };
     });
     document.getElementById("timerStart").onclick = () => {
       if (timerId) return;
       timerId = setInterval(() => {
-        if (remainingSec > 0) {
-          remainingSec -= 1;
-          updateTimer();
-        } else {
-          clearInterval(timerId);
-          timerId = null;
-        }
+        if (remainingSec > 0) { remainingSec -= 1; updateTimer(); }
+        else { clearInterval(timerId); timerId = null; }
       }, 1000);
     };
-    document.getElementById("timerReset").onclick = () => {
-      clearInterval(timerId);
-      timerId = null;
-      remainingSec = 90;
-      updateTimer();
-    };
+    document.getElementById("timerReset").onclick = () => { clearInterval(timerId); timerId = null; remainingSec = 90; updateTimer(); };
     document.getElementById("weekSelect").onchange = (e) => {
       state.selectedWeek = e.target.value;
       saveState();
@@ -700,11 +1114,10 @@
     document.getElementById("addWeekBtn").onclick = addNewWeek;
     document.getElementById("delWeekBtn").onclick = deleteSelectedWeek;
     document.getElementById("exportCsvBtn").onclick = exportCSV;
-    document.getElementById("backupJsonBtn").onclick = () =>
-      downloadFile("workout-tracker-backup.json", JSON.stringify(state, null, 2), "application/json");
+    document.getElementById("backupJsonBtn").onclick = () => downloadFile("workout-tracker-backup.json", JSON.stringify(state, null, 2), "application/json");
 
     updateTimer();
     render();
   </script>
 </body>
-</html> 
+</html>
